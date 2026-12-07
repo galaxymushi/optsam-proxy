@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: optsam-proxy
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: OPTSAM_API_KEY
+        sync: false
+      - key: UPSTREAM_URL
+        value: https://retinaai-pro-api.onrender.com
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: RATE_MAX
+        value: "30"
+      - key: RATE_WINDOW_MS
+        value: "600000"
+      - key: MAX_UPLOAD_MB
+        value: "20"
+      - key: ANALYSIS_TIMEOUT_MS
+        value: "180000"
+      - key: HEALTH_TIMEOUT_MS
+        value: "20000"

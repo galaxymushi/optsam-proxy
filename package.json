@@ -1,0 +1,15 @@
+{
+  "name": "optsam-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side proxy that keeps the Optsam API key out of the mobile apps.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
