@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const crypto = require('node:crypto');
 
 const DEFAULT_UPSTREAM = 'https://retinaai-pro-api.onrender.com';
 
@@ -9,6 +10,7 @@ function loadConfig(env = process.env) {
     port: Number(env.PORT || 8787),
     upstreamUrl: (env.UPSTREAM_URL || DEFAULT_UPSTREAM).replace(/\/+$/, ''),
     apiKey: env.OPTSAM_API_KEY || '',
+    proxyToken: env.PROXY_TOKEN || '',
     allowedOrigins: (env.ALLOWED_ORIGINS || '*')
       .split(',')
       .map((origin) => origin.trim())
@@ -32,7 +34,7 @@ function loadConfig(env = process.env) {
 function corsHeaders(config, req) {
   const headers = {
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-Filename',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Filename, X-Proxy-Token',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -89,6 +91,13 @@ function readBody(req, limit) {
     });
     req.on('error', fail);
   });
+}
+
+function tokenMatches(expected, received) {
+  if (typeof received !== 'string' || received.length === 0) return false;
+  const a = Buffer.from(expected);
+  const b = Buffer.from(received);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 function sanitizeFilename(value) {
@@ -175,6 +184,15 @@ function createApp(config) {
       }
 
       const url = new URL(req.url, 'http://localhost');
+
+      if (
+        url.pathname.startsWith('/api/') &&
+        config.proxyToken &&
+        !tokenMatches(config.proxyToken, req.headers['x-proxy-token'])
+      ) {
+        sendJson(res, 401, { error: 'Unauthorized.' }, cors);
+        return;
+      }
 
       if (req.method === 'GET' && url.pathname === '/') {
         sendJson(res, 200, { name: 'optsam-proxy', status: 'ok' }, cors);

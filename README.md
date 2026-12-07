@@ -89,7 +89,7 @@ Proxy ni server ya kawaida ya Node, inaweza kuwekwa kwenye Render, Railway, Fly.
 
 - Key iliyokuwa ndani ya app inachukuliwa kama imevuja. **Badilisha (rotate) key hiyo** kwenye Optsam.
 - Kama repo ni ya umma, key ya zamani iko kwenye git history. Rotate key, na futa history ikiwa inahitajika.
-- Proxy ina rate limit kwa IP, lakini hiyo si authentication. Kwa production inashauriwa kuongeza uthibitisho wa mtumiaji (mfano Firebase App Check au token ya mtumiaji) kabla ya kutumia rasilimali nyingi.
+- Proxy ina rate limit kwa IP, lakini hiyo si authentication. Unaweza kuweka `PROXY_TOKEN`; ikiwa imewekwa, kila ombi la `/api/*` linahitaji header `X-Proxy-Token`. Kumbuka token iliyowekwa ndani ya app inaweza kutolewa; kwa production tumia uthibitisho halisi wa mtumiaji au App Check.
 - Picha za retina ni data nyeti ya afya. Usiandike picha kwenye logs, na tumia HTTPS pekee.
 
 ## Tests

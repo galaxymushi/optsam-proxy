@@ -11,6 +11,7 @@ const BASE_CONFIG = {
   port: 0,
   upstreamUrl: '',
   apiKey: 'test-key',
+  proxyToken: '',
   allowedOrigins: ['*'],
   maxUploadBytes: 1024 * 1024,
   rateMax: 10,
@@ -137,6 +138,22 @@ test('rejects bodies that are not raw images', async () => {
     });
 
     assert.equal(res.status, 415);
+  } finally {
+    await pair.close();
+  }
+});
+
+test('requires the proxy token when configured', async () => {
+  const pair = await startPair({ proxyToken: 'secret-token' });
+
+  try {
+    const denied = await fetch(`${pair.base}/api/health`);
+    assert.equal(denied.status, 401);
+
+    const allowed = await fetch(`${pair.base}/api/health`, {
+      headers: { 'x-proxy-token': 'secret-token' },
+    });
+    assert.equal(allowed.status, 200);
   } finally {
     await pair.close();
   }
